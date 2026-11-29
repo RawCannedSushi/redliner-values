@@ -1029,7 +1029,9 @@ export function createSkinGallery({
       baseShowcase?.newModel && modelVersions.get(key) !== "old"
         ? baseShowcase.newModel
         : baseShowcase;
-    const clips = showcase ? [] : SKIN_ANIMATIONS[key] || [];
+    const animationKey =
+      key === "Siege\u001fRebbeca" ? "Siege\u001fRebecca" : key;
+    const clips = showcase ? [] : SKIN_ANIMATIONS[animationKey] || [];
     pauseShowcase();
     panel.replaceChildren();
     panel.hidden = !showcase && clips.length === 0;
