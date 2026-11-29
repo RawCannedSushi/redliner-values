@@ -33,6 +33,11 @@ const SKIN_SHOWCASES = {
     poster: "/skin-media/Liberator-Tether-Showcase.jpg",
     description: "gameplay footage and audio",
   },
+  "Monarch\u001fAWP": {
+    src: "/skin-media/Monarch-AWP-Showcase.mp4",
+    poster: "/skin-media/Monarch-AWP-Showcase.jpg",
+    description: "inspect and firing audio",
+  },
   "Monarch\u001fDragora": {
     src: "/skin-media/Monarch-Dragora-Showcase.mp4",
     poster: "/skin-media/Monarch-Dragora-Showcase.jpg",
@@ -112,6 +117,11 @@ const SKIN_SHOWCASES = {
     src: "/skin-media/Revolt-Dracula-Showcase.mp4",
     poster: "/skin-media/Revolt-Dracula-Showcase.jpg",
     description: "gameplay footage and audio",
+  },
+  "Revolt\u001fReliquary": {
+    src: "/skin-media/Revolt-Reliquary-Showcase.mp4",
+    poster: "/skin-media/Revolt-Reliquary-Showcase.jpg",
+    description: "inspect and firing audio",
   },
   "Siege\u001fDomini": {
     src: "/skin-media/Siege-Domini-Showcase.mp4",
@@ -352,8 +362,8 @@ const SKIN_ANIMATIONS = {
     { label: "Firing", src: "/skin-media/Siege-Monolith-Firing.webp" },
   ],
   "Siege\u001fRebecca": [
-    { label: "Weapon inspect", src: "/skin-media/Siege-Rebecca-Inspect.webp" },
-    { label: "Firing", src: "/skin-media/Siege-Rebecca-Firing.webp" },
+    { label: "Weapon inspect", src: "/skin-media/Siege-Rebecca-Inspect.gif" },
+    { label: "Firing", src: "/skin-media/Siege-Rebecca-Firing.gif" },
   ],
   "Castigate\u001fConjurer": [
     {
