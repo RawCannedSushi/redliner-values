@@ -16,6 +16,7 @@ const bannerText = document.getElementById("site-message-text");
 const changelog = document.getElementById("site-changelog");
 const entries = document.getElementById("site-changelog-entries");
 const floatingChangelog = document.getElementById("floating-changelog");
+const floatingSummary = document.getElementById("floating-changelog-summary");
 const floatingEntries = document.getElementById("floating-changelog-entries");
 const dateFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
@@ -29,6 +30,17 @@ let request;
 let loaded = false;
 let renderedAnnouncement;
 let renderedChangelog;
+
+floatingSummary?.addEventListener("click", () => {
+  const expanded = floatingSummary.getAttribute("aria-expanded") !== "true";
+  if (!expanded) {
+    floatingEntries
+      .querySelector(".site-changelog-profile-popout:popover-open")
+      ?.hidePopover();
+  }
+  floatingSummary.setAttribute("aria-expanded", String(expanded));
+  floatingEntries.inert = !expanded;
+});
 
 function renderAnnouncement({ body, link_url, link_text }) {
   const key = JSON.stringify([body, link_url, link_text]);

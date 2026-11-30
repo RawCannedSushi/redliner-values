@@ -84,16 +84,6 @@
       </p>
     </dialog>
     <main id="top" class="shell">
-      <details id="floating-changelog" class="floating-changelog" open hidden>
-        <summary>Changelog</summary>
-        <div
-          id="floating-changelog-entries"
-          class="floating-changelog-entries"
-          role="region"
-          aria-label="Website updates"
-          tabindex="0"
-        ></div>
-      </details>
       <section class="intro">
         <div>
           <h1>
@@ -118,6 +108,33 @@
           ><button id="refresh" class="refresh" type="button">↻ Refresh</button>
         </div>
       </section>
+      <div class="floating-changelog-anchor">
+        <aside
+          id="floating-changelog"
+          class="floating-changelog"
+          aria-labelledby="floating-changelog-summary"
+          hidden
+        >
+          <button
+            id="floating-changelog-summary"
+            class="floating-changelog-summary"
+            type="button"
+            aria-controls="floating-changelog-entries"
+            aria-expanded="true"
+          >
+            Changelog
+          </button>
+          <div class="floating-changelog-reveal">
+            <div
+              id="floating-changelog-entries"
+              class="floating-changelog-entries"
+              role="region"
+              aria-label="Website updates"
+              tabindex="0"
+            ></div>
+          </div>
+        </aside>
+      </div>
       <nav class="site-navigation" aria-label="Site navigation">
         <div class="view-tabs" role="tablist" aria-label="Site pages">
           <button
