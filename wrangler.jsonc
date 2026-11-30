@@ -11,6 +11,16 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  "durable_objects": {
+    "bindings": [
+      { "name": "DISCORD_PRESENCE", "class_name": "DiscordPresence" },
+      { "name": "PROFILE_THEME_UPDATES", "class_name": "ProfileThemeUpdates" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DiscordPresence"] },
+    { "tag": "v2", "new_sqlite_classes": ["ProfileThemeUpdates"] }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

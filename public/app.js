@@ -1,10 +1,5 @@
-import {
-  SITE_MESSAGE,
-  SITE_MESSAGE_LINK_TEXT,
-  SITE_MESSAGE_LINK_URL,
-  SOURCE_REPOSITORY,
-  GOOGLE_DRIVE_CLIENT_ID,
-} from "./settings.js";
+import { SOURCE_REPOSITORY, GOOGLE_DRIVE_CLIENT_ID } from "./settings.js";
+import { loadSiteUpdates } from "./site-updates.js";
 import { chartHistory } from "./history-client.js";
 import "./theme.js";
 import { CHART_PLOT, createChartZoom } from "./chart-zoom.js";
@@ -144,20 +139,6 @@ const SNAPSHOT_ROWS = [
   trend,
 }));
 const $ = (id) => document.getElementById(id);
-const announcement = String(SITE_MESSAGE || "").trim();
-const announcementText = $("site-message-text");
-if (announcement) {
-  announcementText.textContent = announcement;
-  if (SITE_MESSAGE_LINK_TEXT && SITE_MESSAGE_LINK_URL) {
-    const announcementLink = document.createElement("a");
-    announcementLink.href = SITE_MESSAGE_LINK_URL;
-    announcementLink.textContent = SITE_MESSAGE_LINK_TEXT;
-    announcementLink.target = "_blank";
-    announcementLink.rel = "noopener noreferrer";
-    announcementText.append(" ", announcementLink);
-  }
-}
-$("site-message").hidden = !announcement;
 const numberFormat = new Intl.NumberFormat("en-US");
 const fmt = (n) => numberFormat.format(n);
 const REFRESH_INTERVAL = 15 * 60 * 1000;
@@ -346,6 +327,7 @@ function setStatus(kind, message) {
 let valuesLoading = false;
 async function load(forceRefresh = false) {
   if (valuesLoading) return;
+  void loadSiteUpdates();
   valuesLoading = true;
   $("refresh").disabled = true;
   setStatus("", skins.length ? "Checking for updates…" : "Loading values…");
@@ -1733,6 +1715,7 @@ function switchView(view) {
   }
   if (view === "gallery") gallery.enter();
   if (view === "looking-for") lookingFor.enter();
+  if (view === "info") void loadSiteUpdates();
   if (view === "scams") scamList.enter();
   if (view === "credits") credits.enter();
   if (view === "inventory") {

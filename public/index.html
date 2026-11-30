@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Leave SITE_MESSAGE empty to hide the announcement. Redeploy after editing. -->
-
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101114" />
@@ -86,6 +84,16 @@
       </p>
     </dialog>
     <main id="top" class="shell">
+      <details id="floating-changelog" class="floating-changelog" open hidden>
+        <summary>Changelog</summary>
+        <div
+          id="floating-changelog-entries"
+          class="floating-changelog-entries"
+          role="region"
+          aria-label="Website updates"
+          tabindex="0"
+        ></div>
+      </details>
       <section class="intro">
         <div>
           <h1>
@@ -239,7 +247,7 @@
         hidden
       >
         <strong>Announcement</strong>
-        <p id="site-message-text"></p>
+        <div id="site-message-text" class="site-update-text"></div>
       </aside>
       <div id="compact-toolbar">
         <div id="shared-filters">
@@ -1238,6 +1246,14 @@
             </dl>
           </article>
         </div>
+        <section
+          id="site-changelog"
+          aria-labelledby="site-changelog-title"
+          hidden
+        >
+          <h3 id="site-changelog-title">Website updates</h3>
+          <div id="site-changelog-entries" class="site-changelog-feed"></div>
+        </section>
       </section>
       <section
         id="scam-view"
