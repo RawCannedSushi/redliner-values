@@ -2,9 +2,13 @@ import "./background-dots.js";
 
 const themeKey = "archives-redliner-theme";
 const densityKey = "archives-redliner-density";
+const floatingChangelogKey = "archives-redliner-floating-changelog";
 const root = document.documentElement;
 const themeButton = document.getElementById("theme-toggle");
 const densityButton = document.getElementById("compressed-toggle");
+const floatingChangelogButton = document.getElementById(
+  "floating-changelog-toggle",
+);
 const settings = document.getElementById("site-settings");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const pageTabs = document.querySelector(".view-tabs");
@@ -94,8 +98,27 @@ function setDensity(density, save = false) {
   window.dispatchEvent(new Event("densitychange"));
 }
 
+function setFloatingChangelog(enabled, save = false) {
+  const setting = enabled ? "on" : "off";
+  root.dataset.floatingChangelog = setting;
+  floatingChangelogButton?.setAttribute("aria-pressed", String(enabled));
+  if (!enabled) {
+    document
+      .querySelector(
+        "#floating-changelog .site-changelog-profile-popout:popover-open",
+      )
+      ?.hidePopover();
+  }
+  if (save) {
+    try {
+      localStorage.setItem(floatingChangelogKey, setting);
+    } catch {}
+  }
+}
+
 setTheme(root.dataset.theme || "dark");
 setDensity(root.dataset.density || "standard");
+setFloatingChangelog(root.dataset.floatingChangelog !== "off");
 themeButton.addEventListener("click", () =>
   setTheme(root.dataset.theme === "dark" ? "light" : "dark", true),
 );
@@ -104,6 +127,9 @@ densityButton.addEventListener("click", () =>
     root.dataset.density === "compressed" ? "standard" : "compressed",
     true,
   ),
+);
+floatingChangelogButton?.addEventListener("click", () =>
+  setFloatingChangelog(root.dataset.floatingChangelog === "off", true),
 );
 document.addEventListener("pointerdown", (event) => {
   if (settings.open && !settings.contains(event.target)) settings.open = false;
@@ -118,4 +144,6 @@ window.addEventListener("storage", (event) => {
     setTheme(event.newValue === "light" ? "light" : "dark");
   if (event.key === densityKey)
     setDensity(event.newValue === "compressed" ? "compressed" : "standard");
+  if (event.key === floatingChangelogKey)
+    setFloatingChangelog(event.newValue !== "off");
 });

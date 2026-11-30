@@ -7,7 +7,12 @@ try {
     localStorage.getItem("archives-redliner-density") === "compressed"
       ? "compressed"
       : "standard";
+  document.documentElement.dataset.floatingChangelog =
+    localStorage.getItem("archives-redliner-floating-changelog") === "off"
+      ? "off"
+      : "on";
 } catch {
   document.documentElement.dataset.theme = "dark";
   document.documentElement.dataset.density = "standard";
+  document.documentElement.dataset.floatingChangelog = "on";
 }

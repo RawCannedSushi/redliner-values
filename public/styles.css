@@ -1748,7 +1748,8 @@ footer a:hover {
     transform 180ms ease,
     visibility 0s linear 180ms;
 }
-:root[data-density="compressed"] .floating-changelog {
+:root[data-density="compressed"] .floating-changelog,
+:root[data-floating-changelog="off"] .floating-changelog {
   display: none;
 }
 .floating-changelog > summary {
