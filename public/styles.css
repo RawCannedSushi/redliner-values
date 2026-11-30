@@ -1738,38 +1738,39 @@ footer a:hover {
   z-index: 6;
 }
 .floating-changelog {
+  --changelog-fade-duration: 260ms;
   position: absolute;
   top: 0;
   right: calc(100% + 12px);
-  transform: translateX(-12px);
   width: max(192px, calc((100vw - 100%) / 2 - 24px));
-  border: 1px solid var(--line-strong);
-  background: var(--panel2);
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 180ms ease,
-    transform 180ms ease,
-    visibility 0s linear 180ms;
+    opacity var(--changelog-fade-duration) ease,
+    visibility 0s linear var(--changelog-fade-duration);
 }
 :root[data-density="compressed"] .floating-changelog,
 :root[data-floating-changelog="off"] .floating-changelog {
   display: none;
 }
 .floating-changelog-summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   width: 100%;
+  margin-inline-start: auto;
   padding: 8px 12px;
-  border: 0;
-  background: none;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--panel2);
   color: inherit;
   cursor: pointer;
   font: inherit;
   font-weight: 700;
   text-align: left;
+  transition: width 280ms cubic-bezier(0.25, 0.7, 0.3, 1);
 }
 .floating-changelog-summary::before {
   border-block: 4px solid transparent;
@@ -1780,9 +1781,34 @@ footer a:hover {
 .floating-changelog-summary[aria-expanded="true"]::before {
   transform: rotate(90deg);
 }
+.floating-changelog-summary[aria-expanded="false"] {
+  width: 56px;
+}
+.floating-changelog-label,
+.floating-changelog-icon {
+  grid-area: 1 / 2;
+  transition: opacity 140ms ease;
+}
+.floating-changelog-label {
+  white-space: nowrap;
+}
+.floating-changelog-icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+}
+.floating-changelog-summary[aria-expanded="false"] .floating-changelog-label {
+  opacity: 0;
+}
+.floating-changelog-summary[aria-expanded="false"] .floating-changelog-icon {
+  opacity: 1;
+}
 .floating-changelog-reveal {
   display: grid;
   grid-template-rows: 0fr;
+  margin-inline: 1px;
+  background: var(--panel2);
+  box-shadow: 0 0 0 1px var(--line-strong);
   opacity: 0;
   transition:
     grid-template-rows 280ms cubic-bezier(0.25, 0.7, 0.3, 1),
@@ -1804,14 +1830,20 @@ footer a:hover {
   .floating-changelog {
     visibility: visible;
     opacity: 1;
-    pointer-events: auto;
-    transform: none;
     transition-delay: 0s;
+  }
+  .floating-changelog-summary,
+  .floating-changelog-summary[aria-expanded="true"]
+    + .floating-changelog-reveal {
+    pointer-events: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-changelog,
+  .floating-changelog-summary,
   .floating-changelog-summary::before,
+  .floating-changelog-label,
+  .floating-changelog-icon,
   .floating-changelog-reveal {
     transition: none;
   }

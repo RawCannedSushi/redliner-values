@@ -119,10 +119,23 @@
             id="floating-changelog-summary"
             class="floating-changelog-summary"
             type="button"
+            aria-label="Changelog"
             aria-controls="floating-changelog-entries"
             aria-expanded="true"
           >
-            Changelog
+            <span class="floating-changelog-label">Changelog</span>
+            <svg
+              class="floating-changelog-icon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7" />
+            </svg>
           </button>
           <div class="floating-changelog-reveal">
             <div
