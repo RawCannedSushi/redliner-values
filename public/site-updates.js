@@ -31,6 +31,14 @@ let loaded = false;
 let renderedAnnouncement;
 let renderedChangelog;
 
+const navigation = document.querySelector(".site-navigation");
+if (navigation && floatingSummary) {
+  new ResizeObserver(() => {
+    const { height } = navigation.getBoundingClientRect();
+    if (height > 0) floatingSummary.style.height = `${height}px`;
+  }).observe(navigation, { box: "border-box" });
+}
+
 floatingSummary?.addEventListener("click", () => {
   const expanded = floatingSummary.getAttribute("aria-expanded") !== "true";
   if (!expanded) {

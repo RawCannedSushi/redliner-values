@@ -4191,7 +4191,6 @@ footer a:hover {
   cursor: pointer;
 }
 .looking-for-side-head button,
-.looking-for-board-actions button,
 .looking-for-picker-footer button {
   padding: 10px 15px;
   border: 1px solid var(--line-strong);
@@ -4210,6 +4209,10 @@ footer a:hover {
 .looking-for-picker button:not(:disabled):hover {
   border-color: var(--accent);
   background: var(--panel-hover);
+}
+.looking-for-board-actions button,
+.looking-for-board-actions button:not(:disabled):hover {
+  border-color: #55585c;
 }
 .looking-for-view button:disabled,
 .looking-for-picker button:disabled {
