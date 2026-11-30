@@ -5,6 +5,7 @@ const SITE_CONTRIBUTORS = [
   "Gluin (@gluin_025) - Weapon video help",
   "Tareo- (@tokashiro._.) - Weapon video help",
   "Saffors (@saffors) - Weapon video help",
+  "Spawn (@vitalspawn) - Weapon video help",
 ];
 const LOWERCASE_NAMES = new Set(["vspec", "vsped", "spaccy", "sinzeri"]);
 const MEMBER_HANDLES = new Map([
