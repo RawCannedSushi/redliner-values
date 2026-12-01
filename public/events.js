@@ -1,19 +1,11 @@
-import { ART_CONTEST_HOST, ART_CONTEST_WINNERS } from "./settings.js";
-import { changelogCard } from "./site-updates.js";
+import { ART_CONTEST_HOST, ART_CONTEST_PARTICIPANTS } from "./settings.js";
+import {
+  changelogAvatar,
+  changelogCard,
+  changelogProfile,
+} from "./site-updates.js";
 
 const media = "/event-media/redliner-art-contest";
-const discordUsers = {
-  ...ART_CONTEST_WINNERS,
-  mohamay: "1121309935158964325",
-  volmer: "591663857597022238",
-  accelerant: "721966566773882891",
-  noel: "1275192933141970982",
-  inconcerto: "1223282730360373343",
-  wes: "352496991583993858",
-  "2vague": "1267476831297208411",
-  noota: "1452508476071739463",
-  lib: "1240045954254639249",
-};
 const profile = fetch(`/api/site-updates/profiles/${ART_CONTEST_HOST.id}?v=3`, {
   signal: AbortSignal.timeout(5000),
 })
@@ -25,18 +17,30 @@ const winnerAvatars = fetch("/api/events/winner-avatars", {
   .then((response) => (response.ok ? response.json() : null))
   .catch(() => null);
 
-function discordProfileUrl(handle) {
+function participantId(handle) {
   const username = handle.slice(1).toLowerCase();
-  return Object.hasOwn(discordUsers, username)
-    ? `https://discord.com/users/${discordUsers[username]}`
-    : null;
+  return Object.hasOwn(ART_CONTEST_PARTICIPANTS, username)
+    ? ART_CONTEST_PARTICIPANTS[username]
+    : undefined;
+}
+
+function mentionProfile(handle, id) {
+  const name = handle.slice(1);
+  const profile = changelogProfile({
+    id,
+    name,
+    avatar: changelogAvatar(),
+    fallbackUsername: name.toLowerCase(),
+  });
+  profile.trigger.textContent = handle;
+  return profile;
 }
 
 function hostMessage(body) {
   const message = changelogCard({
     body: body.replace(/@\w+/g, (handle) => {
-      const url = discordProfileUrl(handle);
-      return url ? `[${handle}](${url})` : handle;
+      const id = participantId(handle);
+      return id ? `[${handle}](https://discord.com/users/${id})` : handle;
     }),
     author_id: ART_CONTEST_HOST.id,
     author_display_name: ART_CONTEST_HOST.displayName,
@@ -44,18 +48,27 @@ function hostMessage(body) {
     author_details: profile,
   });
   message.classList.add("events-message");
+  for (const link of message.querySelectorAll(".site-update-text a")) {
+    const handle = link.textContent;
+    const id = participantId(handle);
+    if (
+      !handle.startsWith("@") ||
+      !id ||
+      link.href !== `https://discord.com/users/${id}`
+    )
+      continue;
+    const { trigger, popout } = mentionProfile(handle, id);
+    link.replaceWith(trigger);
+    message.append(popout);
+  }
   return message;
 }
 
-function winnerLink(handle) {
-  const link = document.createElement("a");
-  link.className = "events-winner-handle";
-  link.href = discordProfileUrl(handle);
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = handle;
+function winnerProfile(handle) {
+  const id = participantId(handle);
+  const { trigger, popout } = mentionProfile(handle, id);
+  trigger.classList.add("events-winner-handle");
   winnerAvatars.then((avatars) => {
-    const id = ART_CONTEST_WINNERS[handle.slice(1).toLowerCase()];
     const url = avatars?.[id];
     if (!url?.startsWith("https://cdn.discordapp.com/")) return;
     const avatar = document.createElement("img");
@@ -63,9 +76,9 @@ function winnerLink(handle) {
     avatar.width = avatar.height = 36;
     avatar.addEventListener("error", () => avatar.remove(), { once: true });
     avatar.src = url;
-    link.prepend(avatar);
+    trigger.prepend(avatar);
   });
-  return link;
+  return { trigger, popout };
 }
 
 function artwork(file, width, height, alt, featured = false) {
@@ -150,8 +163,14 @@ for (const [index, { place, artist, art, body }] of winners.entries()) {
   const heading = document.createElement("h3");
   const rank = document.createElement("span");
   rank.textContent = place;
-  heading.append(rank, winnerLink(artist));
-  result.append(heading, artwork(...art, index === 0), hostMessage(body));
+  const { trigger, popout } = winnerProfile(artist);
+  heading.append(rank, trigger);
+  result.append(
+    heading,
+    artwork(...art, index === 0),
+    hostMessage(body),
+    popout,
+  );
   podium.append(result);
 }
 

@@ -1,4 +1,20 @@
-import { ART_CONTEST_HOST, ART_CONTEST_WINNERS } from "../public/settings.js";
+import {
+  ART_CONTEST_HOST,
+  ART_CONTEST_PARTICIPANTS,
+  ART_CONTEST_WINNERS,
+} from "../public/settings.js";
+
+const contestProfiles = new Map([
+  [ART_CONTEST_HOST.id, ART_CONTEST_HOST.username],
+  ...Object.entries(ART_CONTEST_PARTICIPANTS).map(([username, id]) => [
+    id,
+    username,
+  ]),
+]);
+
+export function contestProfileUsername(id) {
+  return contestProfiles.get(id);
+}
 
 export function discordAvatarDetails(user) {
   const { id, avatar, discriminator } = user;
@@ -131,6 +147,7 @@ export async function readContestWinnerAvatars(env) {
 }
 
 export async function readChangelogProfile(env, id) {
+  const contestUsername = contestProfileUsername(id);
   const saved =
     (await env.DB.prepare(
       `
@@ -141,10 +158,7 @@ export async function readChangelogProfile(env, id) {
   `,
     )
       .bind(id)
-      .first()) ??
-    (id === ART_CONTEST_HOST.id
-      ? { username: ART_CONTEST_HOST.username }
-      : null);
+      .first()) ?? (contestUsername ? { username: contestUsername } : null);
   if (!saved) return saved;
   const user = await fetchDiscordUser(env, id);
   if (!user) return saved;

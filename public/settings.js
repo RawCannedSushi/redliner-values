@@ -18,6 +18,19 @@ export const ART_CONTEST_WINNERS = {
   mezera: "1180201426111168544",
 };
 
+export const ART_CONTEST_PARTICIPANTS = {
+  ...ART_CONTEST_WINNERS,
+  mohamay: "1121309935158964325",
+  volmer: "591663857597022238",
+  accelerant: "721966566773882891",
+  noel: "1275192933141970982",
+  inconcerto: "1223282730360373343",
+  wes: "352496991583993858",
+  "2vague": "1267476831297208411",
+  noota: "1452508476071739463",
+  lib: "1240045954254639249",
+};
+
 // Public OAuth client ID for optional Google Drive inventory sync. This is an
 // identifier, not a secret. Leave empty until the Google Cloud setup is done.
 export const GOOGLE_DRIVE_CLIENT_ID =

@@ -1,11 +1,11 @@
 import { fetchSkins } from "./sheet.js";
-import { ART_CONTEST_HOST } from "../public/settings.js";
 import { fetchScamList } from "./scam-list.js";
 import { fetchCredits } from "./credits.js";
 import { getHistoryPage, recordSnapshot } from "./history.js";
 import { handleDiscordInteraction } from "./discord-commands.js";
 import { readSiteUpdates } from "./site-updates.js";
 import {
+  contestProfileUsername,
   hasChangelogAuthor,
   readChangelogProfile,
   readChangelogProfileFields,
@@ -45,7 +45,7 @@ export default {
         return json({ error: "Origin not allowed." }, 403);
       if (
         !env.PROFILE_THEME_UPDATES ||
-        (themeProfileId !== ART_CONTEST_HOST.id &&
+        (!contestProfileUsername(themeProfileId) &&
           !(await hasChangelogAuthor(env.DB, themeProfileId)))
       )
         return json({ error: "Profile not found." }, 404);

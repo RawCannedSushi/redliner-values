@@ -74,7 +74,7 @@ function renderAnnouncement({ body, link_url, link_text }) {
   renderedAnnouncement = key;
 }
 
-function changelogAvatar(
+export function changelogAvatar(
   avatarUrl,
   decorationAsset,
   frame = document.createElement("span"),
@@ -165,7 +165,7 @@ const profileNameColors = new Map([
   ["764316143770402887", "pastel-pink"],
 ]);
 
-function changelogProfile({
+export function changelogProfile({
   id,
   name,
   avatar,
@@ -326,6 +326,8 @@ function changelogProfile({
 
   function renderDetails(details) {
     const customization = details.customization ?? {};
+    if (details.avatarUrl)
+      changelogAvatar(details.avatarUrl, details.avatarDecoration, avatar);
     renderBanner(details.bannerHash, details.accentColor);
     const handleName = details.username ?? fallbackUsername;
     username.textContent = handleName ? `@${handleName}` : "";
