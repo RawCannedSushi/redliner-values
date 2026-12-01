@@ -106,7 +106,7 @@ const SKIN_SHOWCASES = {
   "Redliner\u001fSanguine Pledge": {
     src: "/skin-media/Redliner-SanguinePledge-Showcase.mp4",
     poster: "/skin-media/Redliner-SanguinePledge-Showcase.jpg",
-    description: "weapon inspect with audio",
+    description: "weapon inspect, attacks, and parries with audio",
   },
   "Redliner\u001fSub-Zero": {
     src: "/skin-media/Redliner-SubZero-Showcase.mp4",
