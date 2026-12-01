@@ -4889,12 +4889,16 @@ footer a:hover {
 }
 
 .site-message {
+  position: relative;
   margin: 0 0 22px;
-  padding: 16px 19px;
+  padding: 16px var(--announcement-inline-padding, 19px);
   background: var(--panel2);
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--accent);
   border-radius: 0;
+}
+.site-message:has(.site-announcement-controls:not([hidden])) {
+  --announcement-inline-padding: 40px;
 }
 .site-message > strong {
   display: block;
@@ -4927,7 +4931,6 @@ footer a:hover {
   justify-content: center;
 }
 .site-announcement-controls {
-  gap: 8px;
   margin-top: 8px;
 }
 .site-announcement-dots {
@@ -4941,14 +4944,39 @@ footer a:hover {
   min-width: 28px;
   min-height: 28px;
   padding: 0;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--text);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
 }
-.site-announcement-dot {
-  border-color: transparent;
-  background: transparent;
+.site-announcement-arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  min-width: 32px;
+  min-height: 32px;
+  opacity: 0;
+  pointer-events: none;
+}
+.site-announcement-prev {
+  inset-inline-start: 4px;
+}
+.site-announcement-next {
+  inset-inline-end: 4px;
+}
+.site-announcement-arrow:hover {
+  background: var(--panel-hover);
+}
+.site-message.show-announcement-arrows .site-announcement-arrow,
+.site-message:has(:focus-visible) .site-announcement-arrow {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (any-hover: hover) {
+  .site-message:hover .site-announcement-arrow {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 .site-announcement-dot::before {
   width: 8px;
@@ -5163,7 +5191,7 @@ dialog[open] {
 }
 :root[data-density="compressed"] .site-message {
   margin-bottom: 10px;
-  padding: 8px 11px;
+  padding: 8px var(--announcement-inline-padding, 11px);
 }
 :root[data-density="compressed"] .site-message > strong {
   margin-bottom: 2px;

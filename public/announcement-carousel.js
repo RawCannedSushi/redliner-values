@@ -1,6 +1,6 @@
 import { formatDiscordEmojis, formatDiscordText } from "./discord-format.js";
 
-const ROTATION_DELAY = 10_000;
+const ROTATION_DELAY = 8_000;
 
 function button(label, text, className) {
   const control = document.createElement("button");
@@ -46,46 +46,38 @@ export function createAnnouncementCarousel(banner, viewport) {
   const previous = button(
     "Previous announcement",
     "←",
-    "site-announcement-arrow",
+    "site-announcement-arrow site-announcement-prev",
   );
-  const next = button("Next announcement", "→", "site-announcement-arrow");
-  const rotation = button(
-    "Pause announcements",
-    "Ⅱ",
-    "site-announcement-arrow",
+  const next = button(
+    "Next announcement",
+    "→",
+    "site-announcement-arrow site-announcement-next",
   );
   const dots = document.createElement("div");
   dots.className = "site-announcement-dots";
-  controls.append(rotation, previous, dots, next);
+  controls.append(previous, dots, next);
   banner.append(controls);
+  viewport.setAttribute("aria-live", "off");
 
   let posts = [];
   let slides = [];
   let selected = 0;
-  let rotating = !motion.matches;
+  let manuallySelected = false;
+  let hovering = false;
   let timer;
   let rendered;
 
   function schedule() {
     clearTimeout(timer);
     if (
-      rotating &&
+      !manuallySelected &&
       slides.length > 1 &&
+      !motion.matches &&
       !document.hidden &&
-      !banner.matches(":hover")
+      !hovering &&
+      !banner.matches(":focus-within")
     )
       timer = setTimeout(() => show(selected + 1, 1), ROTATION_DELAY);
-  }
-
-  function setRotation(enabled) {
-    rotating = enabled;
-    rotation.textContent = enabled ? "Ⅱ" : "▶";
-    rotation.setAttribute(
-      "aria-label",
-      enabled ? "Pause announcements" : "Play announcements",
-    );
-    viewport.setAttribute("aria-live", enabled ? "off" : "polite");
-    schedule();
   }
 
   function show(index, direction = 0) {
@@ -124,23 +116,34 @@ export function createAnnouncementCarousel(banner, viewport) {
   }
 
   function select(index, direction) {
-    setRotation(false);
+    manuallySelected = true;
+    viewport.setAttribute("aria-live", "polite");
     show(index, direction);
   }
 
   previous.addEventListener("click", () => select(selected - 1, -1));
   next.addEventListener("click", () => select(selected + 1, 1));
-  rotation.addEventListener("click", () => setRotation(!rotating));
-  banner.addEventListener("focusin", (event) => {
-    if (event.target.matches(":focus-visible")) setRotation(false);
+  banner.addEventListener("focusin", schedule);
+  banner.addEventListener("focusout", () => queueMicrotask(schedule));
+  banner.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse") return;
+    hovering = true;
+    schedule();
   });
-  banner.addEventListener("mouseenter", schedule);
-  banner.addEventListener("mouseleave", schedule);
+  banner.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "mouse") return;
+    hovering = false;
+    banner.classList.remove("show-announcement-arrows");
+    schedule();
+  });
+  document.addEventListener("click", (event) => {
+    banner.classList.toggle(
+      "show-announcement-arrows",
+      banner.contains(event.target),
+    );
+  });
   document.addEventListener("visibilitychange", schedule);
-  motion.addEventListener("change", () => {
-    if (motion.matches) setRotation(false);
-  });
-  setRotation(rotating);
+  motion.addEventListener("change", schedule);
 
   return (announcements) => {
     const key = JSON.stringify(announcements);
