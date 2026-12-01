@@ -12,6 +12,12 @@ export const ART_CONTEST_HOST = {
   username: "emilismk",
 };
 
+export const ART_CONTEST_WINNERS = {
+  doot: "667924740572184608",
+  buba: "1008999373893533736",
+  mezera: "1180201426111168544",
+};
+
 // Public OAuth client ID for optional Google Drive inventory sync. This is an
 // identifier, not a secret. Leave empty until the Google Cloud setup is done.
 export const GOOGLE_DRIVE_CLIENT_ID =

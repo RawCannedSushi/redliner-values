@@ -9,6 +9,7 @@ import {
   hasChangelogAuthor,
   readChangelogProfile,
   readChangelogProfileFields,
+  readContestWinnerAvatars,
 } from "./discord-profile.js";
 export { DiscordPresence } from "./discord-presence.js";
 export { ProfileThemeUpdates } from "./profile-theme-updates.js";
@@ -81,6 +82,10 @@ export default {
       cacheUrl = `${url.origin}/api/site-updates`;
       load = () => readSiteUpdates(env.DB);
       maxAge = 30;
+    } else if (url.pathname === "/api/events/winner-avatars") {
+      cacheUrl = `${url.origin}${url.pathname}`;
+      load = () => readContestWinnerAvatars(env);
+      maxAge = 900;
     } else if (profileId) {
       cacheUrl = `${url.origin}${url.pathname}?v=3`;
       load = () => readChangelogProfile(env, profileId);

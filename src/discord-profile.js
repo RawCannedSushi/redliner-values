@@ -1,4 +1,4 @@
-import { ART_CONTEST_HOST } from "../public/settings.js";
+import { ART_CONTEST_HOST, ART_CONTEST_WINNERS } from "../public/settings.js";
 
 export function discordAvatarDetails(user) {
   const { id, avatar, discriminator } = user;
@@ -105,6 +105,31 @@ export async function readChangelogProfileFields(db, id) {
   };
 }
 
+async function fetchDiscordUser(env, id) {
+  if (!env.DISCORD_BOT_TOKEN) return null;
+  try {
+    const response = await fetch(`https://discord.com/api/v10/users/${id}`, {
+      headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) return null;
+    const user = await response.json();
+    return user.id === id ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function readContestWinnerAvatars(env) {
+  const avatars = await Promise.all(
+    Object.values(ART_CONTEST_WINNERS).map(async (id) => {
+      const user = await fetchDiscordUser(env, id);
+      return [id, discordAvatarDetails(user ?? { id }).avatarUrl];
+    }),
+  );
+  return Object.fromEntries(avatars);
+}
+
 export async function readChangelogProfile(env, id) {
   const saved =
     (await env.DB.prepare(
@@ -120,30 +145,20 @@ export async function readChangelogProfile(env, id) {
     (id === ART_CONTEST_HOST.id
       ? { username: ART_CONTEST_HOST.username }
       : null);
-  if (!saved || !env.DISCORD_BOT_TOKEN) return saved;
-
-  try {
-    const response = await fetch(`https://discord.com/api/v10/users/${id}`, {
-      headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!response.ok) return saved;
-    const user = await response.json();
-    if (user.id !== id) return saved;
-    const details = discordProfileDetails(user);
-    return {
-      username: details.username ?? saved.username,
-      bannerHash: Object.hasOwn(user, "banner")
-        ? details.bannerHash
-        : saved.bannerHash,
-      accentColor: Object.hasOwn(user, "accent_color")
-        ? details.accentColor
-        : saved.accentColor,
-      badgeFlags: details.badgeFlags ?? saved.badgeFlags,
-      serverTag: discordServerTag(user.primary_guild),
-      ...discordAvatarDetails(user),
-    };
-  } catch {
-    return saved;
-  }
+  if (!saved) return saved;
+  const user = await fetchDiscordUser(env, id);
+  if (!user) return saved;
+  const details = discordProfileDetails(user);
+  return {
+    username: details.username ?? saved.username,
+    bannerHash: Object.hasOwn(user, "banner")
+      ? details.bannerHash
+      : saved.bannerHash,
+    accentColor: Object.hasOwn(user, "accent_color")
+      ? details.accentColor
+      : saved.accentColor,
+    badgeFlags: details.badgeFlags ?? saved.badgeFlags,
+    serverTag: discordServerTag(user.primary_guild),
+    ...discordAvatarDetails(user),
+  };
 }

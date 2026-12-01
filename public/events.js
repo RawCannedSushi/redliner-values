@@ -1,16 +1,43 @@
-import { ART_CONTEST_HOST } from "./settings.js";
+import { ART_CONTEST_HOST, ART_CONTEST_WINNERS } from "./settings.js";
 import { changelogCard } from "./site-updates.js";
 
 const media = "/event-media/redliner-art-contest";
+const discordUsers = {
+  ...ART_CONTEST_WINNERS,
+  mohamay: "1121309935158964325",
+  volmer: "591663857597022238",
+  accelerant: "721966566773882891",
+  noel: "1275192933141970982",
+  inconcerto: "1223282730360373343",
+  wes: "352496991583993858",
+  "2vague": "1267476831297208411",
+  noota: "1452508476071739463",
+  lib: "1240045954254639249",
+};
 const profile = fetch(`/api/site-updates/profiles/${ART_CONTEST_HOST.id}?v=3`, {
   signal: AbortSignal.timeout(5000),
 })
   .then((response) => (response.ok ? response.json() : null))
   .catch(() => null);
+const winnerAvatars = fetch("/api/events/winner-avatars", {
+  signal: AbortSignal.timeout(5000),
+})
+  .then((response) => (response.ok ? response.json() : null))
+  .catch(() => null);
+
+function discordProfileUrl(handle) {
+  const username = handle.slice(1).toLowerCase();
+  return Object.hasOwn(discordUsers, username)
+    ? `https://discord.com/users/${discordUsers[username]}`
+    : null;
+}
 
 function hostMessage(body) {
   const message = changelogCard({
-    body,
+    body: body.replace(/@\w+/g, (handle) => {
+      const url = discordProfileUrl(handle);
+      return url ? `[${handle}](${url})` : handle;
+    }),
     author_id: ART_CONTEST_HOST.id,
     author_display_name: ART_CONTEST_HOST.displayName,
     author_username: ART_CONTEST_HOST.username,
@@ -18,6 +45,27 @@ function hostMessage(body) {
   });
   message.classList.add("events-message");
   return message;
+}
+
+function winnerLink(handle) {
+  const link = document.createElement("a");
+  link.className = "events-winner-handle";
+  link.href = discordProfileUrl(handle);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = handle;
+  winnerAvatars.then((avatars) => {
+    const id = ART_CONTEST_WINNERS[handle.slice(1).toLowerCase()];
+    const url = avatars?.[id];
+    if (!url?.startsWith("https://cdn.discordapp.com/")) return;
+    const avatar = document.createElement("img");
+    avatar.alt = "";
+    avatar.width = avatar.height = 36;
+    avatar.addEventListener("error", () => avatar.remove(), { once: true });
+    avatar.src = url;
+    link.prepend(avatar);
+  });
+  return link;
 }
 
 function artwork(file, width, height, alt, featured = false) {
@@ -102,7 +150,7 @@ for (const [index, { place, artist, art, body }] of winners.entries()) {
   const heading = document.createElement("h3");
   const rank = document.createElement("span");
   rank.textContent = place;
-  heading.append(rank, ` ${artist}`);
+  heading.append(rank, winnerLink(artist));
   result.append(heading, artwork(...art, index === 0), hostMessage(body));
   podium.append(result);
 }

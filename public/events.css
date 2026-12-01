@@ -132,6 +132,18 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+.events-winner-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  text-underline-offset: 4px;
+}
+.events-winner-handle img {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
 .events-winner:first-child h3 {
   font-size: clamp(28px, 4vw, 48px);
 }
