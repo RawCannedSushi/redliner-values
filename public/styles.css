@@ -1914,17 +1914,11 @@ footer a:hover {
   background: none;
   cursor: pointer;
 }
-[data-profile-name-color] {
-  padding-inline: 4px;
-  border-radius: 3px;
-}
 [data-profile-name-color="maroon"] {
   color: #8b1d3d;
-  background: #f3ced8;
 }
 [data-profile-name-color="pastel-pink"] {
   color: #f6bfd9;
-  background: #402632;
 }
 .site-changelog-profile-popout {
   --text: #f2f2f6;
