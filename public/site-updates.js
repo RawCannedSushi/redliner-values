@@ -1,4 +1,5 @@
 import {
+  ART_CONTEST_HOST,
   SITE_MESSAGE,
   SITE_MESSAGE_LINK_TEXT,
   SITE_MESSAGE_LINK_URL,
@@ -159,6 +160,11 @@ const discordPresenceLabels = {
   offline: "Offline",
 };
 
+const profileNameColors = new Map([
+  [ART_CONTEST_HOST.id, "maroon"],
+  ["764316143770402887", "pastel-pink"],
+]);
+
 function changelogProfile({
   id,
   name,
@@ -291,6 +297,11 @@ function changelogProfile({
   badges.hidden = true;
   const displayName = document.createElement("h5");
   displayName.textContent = name;
+  const nameColor = profileNameColors.get(id);
+  if (nameColor) {
+    trigger.dataset.profileNameColor = nameColor;
+    displayName.dataset.profileNameColor = nameColor;
+  }
   const presence = document.createElement("span");
   presence.className = "site-changelog-profile-presence";
   presence.setAttribute("role", "img");
