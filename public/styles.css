@@ -2889,6 +2889,9 @@ footer a:hover {
   color: var(--text);
   isolation: isolate;
 }
+[data-skip-intro] .site-intro {
+  display: none;
+}
 .intro-half {
   position: absolute;
   inset: 0;

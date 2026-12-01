@@ -1,3 +1,7 @@
+if (new URLSearchParams(location.search).get("skip-intro") === "1") {
+  document.documentElement.dataset.skipIntro = "true";
+}
+
 // Set saved display preferences before the stylesheet paints.
 try {
   const saved = localStorage.getItem("archives-redliner-theme");

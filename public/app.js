@@ -2264,6 +2264,7 @@ function renderHistory() {
 
 function startOpeningIntro() {
   const intro = $("site-intro");
+  const skipIntro = document.documentElement.dataset.skipIntro === "true";
   let seen = false;
   try {
     seen = sessionStorage.getItem("archives-redliner-intro-v1") === "seen";
@@ -2283,7 +2284,7 @@ function startOpeningIntro() {
       part.inert = false;
     });
     if (needsRarityWelcome) $("rarity-welcome").showModal();
-    else if (!seen)
+    else if (!seen && !skipIntro)
       viewTabs
         .find(
           (tab) =>
@@ -2292,7 +2293,11 @@ function startOpeningIntro() {
         )
         .focus({ preventScroll: true });
   };
-  if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (
+    skipIntro ||
+    seen ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
     finish();
     return;
   }

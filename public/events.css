@@ -2,9 +2,26 @@
   padding-bottom: 72px;
 }
 .events-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   margin-bottom: 22px;
-  color: var(--muted);
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.events-back:hover {
+  border-color: var(--accent);
+  background: var(--panel-hover);
+}
+.events-back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .events-hero {
   padding-inline: clamp(16px, 4vw, 56px);
