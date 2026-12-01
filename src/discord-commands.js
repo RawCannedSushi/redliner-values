@@ -1,5 +1,6 @@
 import { writeSiteUpdate } from "./site-updates.js";
 import {
+  discordAvatarDetails,
   discordProfileDetails,
   hasChangelogAuthor,
   writeChangelogProfileField,
@@ -276,25 +277,13 @@ async function verifiedInteraction(request, publicKey) {
 function changelogAuthor(user) {
   if (!snowflake.test(user?.id ?? "")) return null;
 
-  const { id, global_name, avatar, discriminator } = user;
+  const { id, global_name } = user;
   const displayName =
     typeof global_name === "string" ? global_name.trim() || null : null;
-  const defaultIndex =
-    discriminator && discriminator !== "0"
-      ? Number(discriminator) % 5
-      : Number((BigInt(id) >> 22n) % 6n);
-  const avatarUrl = /^(a_)?[a-f0-9]{32}$/i.test(avatar ?? "")
-    ? `https://cdn.discordapp.com/avatars/${id}/${avatar}.png?size=128`
-    : `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
-  const decoration = user.avatar_decoration_data?.asset;
-  const avatarDecoration = /^(a_)?[a-f0-9]{32}$/i.test(decoration ?? "")
-    ? decoration
-    : null;
   return {
     id,
     displayName,
-    avatarUrl,
-    avatarDecoration,
+    ...discordAvatarDetails(user),
     ...discordProfileDetails(user),
   };
 }

@@ -1,4 +1,5 @@
 import { fetchSkins } from "./sheet.js";
+import { ART_CONTEST_HOST } from "../public/settings.js";
 import { fetchScamList } from "./scam-list.js";
 import { fetchCredits } from "./credits.js";
 import { getHistoryPage, recordSnapshot } from "./history.js";
@@ -43,7 +44,8 @@ export default {
         return json({ error: "Origin not allowed." }, 403);
       if (
         !env.PROFILE_THEME_UPDATES ||
-        !(await hasChangelogAuthor(env.DB, themeProfileId))
+        (themeProfileId !== ART_CONTEST_HOST.id &&
+          !(await hasChangelogAuthor(env.DB, themeProfileId)))
       )
         return json({ error: "Profile not found." }, 404);
       return env.PROFILE_THEME_UPDATES.getByName(themeProfileId).fetch(request);
@@ -80,7 +82,7 @@ export default {
       load = () => readSiteUpdates(env.DB);
       maxAge = 30;
     } else if (profileId) {
-      cacheUrl = `${url.origin}${url.pathname}?v=2`;
+      cacheUrl = `${url.origin}${url.pathname}?v=3`;
       load = () => readChangelogProfile(env, profileId);
       maxAge = env.DISCORD_BOT_TOKEN ? 900 : 120;
     } else if (url.pathname === "/api/scam-list") {

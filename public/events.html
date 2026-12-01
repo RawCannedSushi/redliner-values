@@ -5,19 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101114" />
     <meta name="robots" content="noindex" />
-    <title>Events · archives® Redliner Values</title>
+    <title>Redliner Art Contest Results · archives® Events</title>
     <script src="/theme-init.js"></script>
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/events.css" />
   </head>
-  <body class="legal-page">
-    <main class="shell legal-copy">
-      <a class="legal-back" href="/">← Return to Redliner Values</a>
-      <h1>Events</h1>
-      <section aria-labelledby="redliner-art-contest">
-        <h2 id="redliner-art-contest">Redliner Art Contest</h2>
-        <p>Contest results and winning artwork will be posted here.</p>
+  <body>
+    <main class="shell events-page">
+      <a class="events-back" href="/">← Return to Redliner Values</a>
+      <header class="intro events-hero">
+        <div>
+          <p>Events</p>
+          <h1>Archives Redliner <span>Art Contest Results</span></h1>
+        </div>
+      </header>
+
+      <div id="contest-announcement" class="events-announcement"></div>
+
+      <section class="events-section" aria-labelledby="contest-winners-title">
+        <h2 id="contest-winners-title">Winners</h2>
+        <div id="contest-winners" class="events-podium"></div>
+      </section>
+
+      <section class="events-section" aria-labelledby="contest-mentions-title">
+        <h2 id="contest-mentions-title">Honourable mentions</h2>
+        <ol id="contest-mentions" class="events-mentions" role="list"></ol>
+      </section>
+
+      <section class="events-section" aria-labelledby="contest-prizes-title">
+        <h2 id="contest-prizes-title">All prizes claimed!</h2>
+        <a
+          class="events-prize-proof"
+          href="/event-media/redliner-art-contest/prizes-claimed.png"
+        >
+          <img
+            src="/event-media/redliner-art-contest/prizes-claimed.png"
+            width="480"
+            height="328"
+            loading="lazy"
+            alt="In-game trade history showing the Inheritor, Rite of the Dead, and Dragora prize transfers."
+          />
+        </a>
       </section>
     </main>
+    <script type="module" src="/events.js"></script>
   </body>
 </html>

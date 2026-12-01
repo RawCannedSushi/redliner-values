@@ -73,9 +73,14 @@ function renderAnnouncement({ body, link_url, link_text }) {
   renderedAnnouncement = key;
 }
 
-function changelogAvatar(avatarUrl, decorationAsset) {
-  const frame = document.createElement("span");
+function changelogAvatar(
+  avatarUrl,
+  decorationAsset,
+  frame = document.createElement("span"),
+) {
   frame.className = "site-changelog-avatar";
+  for (const oldPicture of frame.querySelectorAll(":scope > picture"))
+    oldPicture.remove();
   const picture = document.createElement("picture");
   const avatar = document.createElement("img");
   avatar.src = "/favicon.png";
@@ -102,7 +107,7 @@ function changelogAvatar(avatarUrl, decorationAsset) {
     avatar.src = avatarUrl;
   }
   picture.append(avatar);
-  frame.append(picture);
+  frame.prepend(picture);
 
   if (/^(a_)?[a-f0-9]{32}$/i.test(decorationAsset ?? "")) {
     const layer = document.createElement("picture");
@@ -117,7 +122,7 @@ function changelogAvatar(avatarUrl, decorationAsset) {
       "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
     decoration.addEventListener("error", () => layer.remove(), { once: true });
     layer.append(source, decoration);
-    frame.append(layer);
+    picture.after(layer);
   }
   return frame;
 }
@@ -154,7 +159,14 @@ const discordPresenceLabels = {
   offline: "Offline",
 };
 
-function changelogProfile({ id, name, avatar, bannerHash, accentColor }) {
+function changelogProfile({
+  id,
+  name,
+  avatar,
+  bannerHash,
+  accentColor,
+  fallbackUsername,
+}) {
   const trigger = document.createElement("button");
   trigger.type = "button";
   trigger.className = "site-changelog-profile";
@@ -263,7 +275,9 @@ function changelogProfile({ id, name, avatar, bannerHash, accentColor }) {
   handle.className = "site-changelog-profile-handle";
   handle.hidden = true;
   const username = document.createElement("small");
-  username.hidden = true;
+  username.hidden = !fallbackUsername;
+  if (fallbackUsername) username.textContent = `@${fallbackUsername}`;
+  handle.hidden = username.hidden;
   const serverTag = document.createElement("span");
   serverTag.className = "site-changelog-profile-server-tag";
   serverTag.title = "Discord server tag";
@@ -302,8 +316,9 @@ function changelogProfile({ id, name, avatar, bannerHash, accentColor }) {
   function renderDetails(details) {
     const customization = details.customization ?? {};
     renderBanner(details.bannerHash, details.accentColor);
-    username.textContent = details.username ? "@" + details.username : "";
-    username.hidden = !details.username;
+    const handleName = details.username ?? fallbackUsername;
+    username.textContent = handleName ? `@${handleName}` : "";
+    username.hidden = !handleName;
     const tag = details.serverTag;
     serverTag.hidden = !tag;
     if (tag) {
@@ -476,7 +491,7 @@ function changelogProfile({ id, name, avatar, bannerHash, accentColor }) {
   return { trigger, popout };
 }
 
-function changelogCard({
+export function changelogCard({
   title,
   body,
   published_at,
@@ -487,6 +502,8 @@ function changelogCard({
   author_avatar_decoration,
   author_banner_hash,
   author_accent_color,
+  author_username,
+  author_details,
 }) {
   const article = document.createElement("article");
   article.className = "site-changelog-entry";
@@ -499,13 +516,29 @@ function changelogCard({
   let profile;
   if (/^\d{17,20}$/.test(author_id ?? "")) {
     const name = author_display_name || "Discord user";
+    const popoutAvatar = changelogAvatar(
+      author_avatar_url,
+      author_avatar_decoration,
+    );
     profile = changelogProfile({
       id: author_id,
       name,
-      avatar: changelogAvatar(author_avatar_url, author_avatar_decoration),
+      avatar: popoutAvatar,
       bannerHash: author_banner_hash,
       accentColor: author_accent_color,
+      fallbackUsername: author_username,
     });
+    author_details
+      ?.then((details) => {
+        if (!details?.avatarUrl) return;
+        changelogAvatar(details.avatarUrl, details.avatarDecoration, avatar);
+        changelogAvatar(
+          details.avatarUrl,
+          details.avatarDecoration,
+          popoutAvatar,
+        );
+      })
+      .catch(() => {});
     avatarControl = document.createElement("button");
     avatarControl.type = "button";
     avatarControl.className = "site-changelog-avatar-trigger";
@@ -517,18 +550,25 @@ function changelogCard({
   } else {
     publisher.textContent = "archives®";
   }
-  const heading = document.createElement("h4");
-  heading.append(formatDiscordText(title, { inline: true }));
   const text = document.createElement("div");
   text.className = "site-update-text";
   text.append(formatDiscordText(body));
-  const date = document.createElement("time");
-  date.dateTime = entry_date ?? published_at;
-  date.textContent = (entry_date ? calendarDateFormat : dateFormat).format(
-    new Date(date.dateTime),
-  );
-  byline.append(publisher, date);
-  message.append(byline, heading, text);
+  byline.append(publisher);
+  if (entry_date || published_at) {
+    const date = document.createElement("time");
+    date.dateTime = entry_date ?? published_at;
+    date.textContent = (entry_date ? calendarDateFormat : dateFormat).format(
+      new Date(date.dateTime),
+    );
+    byline.append(date);
+  }
+  message.append(byline);
+  if (title) {
+    const heading = document.createElement("h4");
+    heading.append(formatDiscordText(title, { inline: true }));
+    message.append(heading);
+  }
+  message.append(text);
   if (profile) message.append(profile.popout);
   article.append(avatarControl, message);
   return article;

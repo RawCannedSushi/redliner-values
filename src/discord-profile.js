@@ -1,3 +1,23 @@
+import { ART_CONTEST_HOST } from "../public/settings.js";
+
+export function discordAvatarDetails(user) {
+  const { id, avatar, discriminator } = user;
+  const defaultIndex =
+    discriminator && discriminator !== "0"
+      ? Number(discriminator) % 5
+      : Number((BigInt(id) >> 22n) % 6n);
+  const avatarUrl = /^(a_)?[a-f0-9]{32}$/i.test(avatar ?? "")
+    ? `https://cdn.discordapp.com/avatars/${id}/${avatar}.png?size=128`
+    : `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
+  const decoration = user.avatar_decoration_data?.asset;
+  return {
+    avatarUrl,
+    avatarDecoration: /^(a_)?[a-f0-9]{32}$/i.test(decoration ?? "")
+      ? decoration
+      : null,
+  };
+}
+
 export function discordProfileDetails(user) {
   const { username, banner, accent_color, public_flags } = user;
   return {
@@ -86,16 +106,20 @@ export async function readChangelogProfileFields(db, id) {
 }
 
 export async function readChangelogProfile(env, id) {
-  const saved = await env.DB.prepare(
-    `
+  const saved =
+    (await env.DB.prepare(
+      `
     SELECT author_username AS username, author_banner_hash AS bannerHash,
            author_accent_color AS accentColor, author_badge_flags AS badgeFlags
     FROM site_updates WHERE kind = 'changelog' AND author_id = ?
     ORDER BY published_at DESC, interaction_id DESC LIMIT 1
   `,
-  )
-    .bind(id)
-    .first();
+    )
+      .bind(id)
+      .first()) ??
+    (id === ART_CONTEST_HOST.id
+      ? { username: ART_CONTEST_HOST.username }
+      : null);
   if (!saved || !env.DISCORD_BOT_TOKEN) return saved;
 
   try {
@@ -117,6 +141,7 @@ export async function readChangelogProfile(env, id) {
         : saved.accentColor,
       badgeFlags: details.badgeFlags ?? saved.badgeFlags,
       serverTag: discordServerTag(user.primary_guild),
+      ...discordAvatarDetails(user),
     };
   } catch {
     return saved;

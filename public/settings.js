@@ -6,6 +6,12 @@ export const SITE_MESSAGE_LINK_URL = "https://discord.gg/pvS8Gw4E7d";
 export const SOURCE_REPOSITORY =
   "https://github.com/RawCannedSushi/redliner-values.git";
 
+export const ART_CONTEST_HOST = {
+  id: "449169107825328159",
+  displayName: "Emilis",
+  username: "emilismk",
+};
+
 // Public OAuth client ID for optional Google Drive inventory sync. This is an
 // identifier, not a secret. Leave empty until the Google Cloud setup is done.
 export const GOOGLE_DRIVE_CLIENT_ID =
