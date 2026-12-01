@@ -157,8 +157,12 @@
   height: clamp(220px, 24vw, 330px);
   object-fit: contain;
 }
+#contest-prizes-title {
+  text-align: center;
+}
 .events-prize-proof {
   max-width: 480px;
+  margin-inline: auto;
 }
 @media (max-width: 900px) {
   .events-winner:first-child {
