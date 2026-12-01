@@ -36,15 +36,13 @@ function artwork(file, width, height, alt, featured = false) {
 }
 
 document.getElementById("contest-announcement").append(
-  hostMessage(`**@everyone**
-
-## 🏆 REDLINER art contest winners!
+  hostMessage(`# 🏆 REDLINER art contest winners!
 
 After looking over all the entries, even the last-minute ones, we picked our top three:
 
-🥇 **First place: @doot!**
-🥈 **Second place: @buba!**
-🥉 **Third place: @Mezera!**
+- 🥇 **First place** · @doot
+- 🥈 **Second place** · @buba
+- 🥉 **Third place** · @Mezera
 
 I’d love to thank everyone for participating. It’s been incredible to motivate so many people to make artwork for this game we truly love and care for. I personally love art, and this whole contest was not only my way of giving back to the community, but also my way of rewarding the people who put in the effort and hard work. I truly think everyone here deserves all the love and praise and, most importantly, their reward.
 
@@ -65,7 +63,7 @@ const winners = [
     ],
     body: `Now this piece is just fantastic all across the board. The unique style and stylized shading, the red guns contrasting against the rest of the artwork to make it pop without the texture being too overwhelming, and the subtle, menacing glow from Mohamay’s eye that looks like the Inheritor’s glow? Incredible work all around. I think Mohamay has a short sentence to add:
 
-*Dat bih gas* — **@Big Value Mohamay**`,
+> *Dat bih gas* — **@Big Value Mohamay**`,
   },
   {
     place: "🥈 Second place",
@@ -76,7 +74,9 @@ const winners = [
       2496,
       "Buba’s illustration of Volmer holding glowing weapons among warm red city buildings and butterflies.",
     ],
-    body: `Oh baby, this one’s fantastic. The setting is that one city map (who remembers 2v2 map names, ngl), and the warm colours and even warmer glow make the whole composition pleasant on the eyes. The main focal point, the merc **@Volmer**, is beautifully drawn (dude, you’ve got to get a pair of suit pants fitted for you, these are WAY too baggy). The selected skins match the aesthetic and vibe so well. I picked this one because of how nicely it all flows together, with some super detailed background work. The butterflies are a nice reference to the Funeralist. Overall, I love it.`,
+    body: `Oh baby, this one’s fantastic. The setting is that one city map (who remembers 2v2 map names, ngl), and the warm colours and even warmer glow make the whole composition pleasant on the eyes. The main focal point, the merc **@Volmer**, is beautifully drawn (dude, you’ve got to get a pair of suit pants fitted for you, these are WAY too baggy). The selected skins match the aesthetic and vibe so well.
+
+I picked this one because of how nicely it all flows together, with some super detailed background work. The butterflies are a nice reference to the Funeralist. Overall, I love it.`,
   },
   {
     place: "🥉 Third place",
@@ -87,7 +87,11 @@ const winners = [
       1200,
       "Mezera’s illustration of a helmeted headhunter welding at a dim workbench between glowing monitors.",
     ],
-    body: `*HELLO AND WELCOME TO REDLINER THEORY.* I’m your host, Emilis, and we’re going to dissect why I chose this one as our third pick. Going right into it, I love the direction this took. Focusing more on the world of Redliner and putting the headhunter in the spotlight instead of the merc is very unique. I don’t know how I can explain what I like without breaking down all the details, so I’ll say that I love how grounded this is in Redliner lore and how fantastic the lighting and shading are with the bold, clean art style. If I had to critique it, I’d say the sparks and arcs coming from the welding tool could blend in more and maybe light up the safety helmet too. Other than that, I love that, in true Theorist fashion, there are Easter eggs on the monitor with the names of other Redliner players (including me).`,
+    body: `### HELLO AND WELCOME TO REDLINER THEORY.
+
+I’m your host, Emilis, and we’re going to dissect why I chose this one as our third pick. Going right into it, I love the direction this took. Focusing more on the world of Redliner and putting the headhunter in the spotlight instead of the merc is very unique. I don’t know how I can explain what I like without breaking down all the details, so I’ll say that I love how grounded this is in Redliner lore and how fantastic the lighting and shading are with the bold, clean art style.
+
+If I had to critique it, I’d say the sparks and arcs coming from the welding tool could blend in more and maybe light up the safety helmet too. Other than that, I love that, in true Theorist fashion, there are Easter eggs on the monitor with the names of other Redliner players (including me).`,
   },
 ];
 
@@ -96,7 +100,9 @@ for (const [index, { place, artist, art, body }] of winners.entries()) {
   const result = document.createElement("article");
   result.className = "events-winner";
   const heading = document.createElement("h3");
-  heading.textContent = `${place} · ${artist}`;
+  const rank = document.createElement("span");
+  rank.textContent = place;
+  heading.append(rank, ` ${artist}`);
   result.append(heading, artwork(...art, index === 0), hostMessage(body));
   podium.append(result);
 }
@@ -151,7 +157,7 @@ for (const [index, [artist, body, width, height, alt]] of mentions.entries()) {
   const item = document.createElement("li");
   item.append(
     artwork(`mention-${index + 1}`, width, height, `${artist} — ${alt}`),
-    hostMessage(`**${artist}**\n${body}`),
+    hostMessage(`### ${artist}\n${body}`),
   );
   honourable.append(item);
 }
@@ -170,7 +176,7 @@ const finalMention = document.createElement("li");
 finalMention.append(
   animation,
   hostMessage(
-    "**@lib** is the final mention, who made an animation for the contest!",
+    "### @lib\nOur final mention, who made an animation for the contest!",
   ),
 );
 honourable.append(finalMention);

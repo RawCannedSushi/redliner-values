@@ -15,6 +15,9 @@
 .events-hero h1 {
   font-size: clamp(42px, 8vw, 104px);
 }
+.events-redliner {
+  color: var(--accent);
+}
 .events-hero p {
   font:
     700 13px ui-monospace,
@@ -23,9 +26,15 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.events-content {
+  margin-top: 22px;
+  padding: clamp(12px, 3vw, 42px);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel2) 88%, transparent);
+}
 .events-announcement {
-  max-width: 920px;
-  margin: 26px auto 0;
+  max-width: 1000px;
+  margin-inline: auto;
 }
 .events-message {
   min-width: 0;
@@ -39,7 +48,27 @@
   min-width: 0;
 }
 .events-message .site-changelog-byline {
-  margin-bottom: 5px;
+  margin-bottom: 8px;
+}
+.events-announcement .site-update-heading[data-level="1"] {
+  font:
+    800 clamp(25px, 4vw, 42px) / 1.1 "Archivo Narrow",
+    sans-serif;
+}
+.events-announcement .site-update-text ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.events-announcement .site-update-text li {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.events-message .site-update-heading[data-level="3"] {
+  font-size: 1.15em;
 }
 .events-section {
   margin-top: clamp(36px, 6vw, 76px);
@@ -89,8 +118,19 @@
 }
 .events-winner h3 {
   grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
   font-size: clamp(23px, 3vw, 36px);
   line-height: 1.2;
+}
+.events-winner h3 span {
+  color: var(--muted);
+  font:
+    700 12px ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .events-winner:first-child h3 {
   font-size: clamp(28px, 4vw, 48px);
@@ -129,6 +169,7 @@
   }
 }
 @media (max-width: 580px) {
+  .events-announcement .site-update-text ul,
   .events-podium,
   .events-mentions {
     grid-template-columns: minmax(0, 1fr);
