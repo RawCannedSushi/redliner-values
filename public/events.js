@@ -63,7 +63,7 @@ const winners = [
     ],
     body: `Now this piece is just fantastic all across the board. The unique style and stylized shading, the red guns contrasting against the rest of the artwork to make it pop without the texture being too overwhelming, and the subtle, menacing glow from Mohamay’s eye that looks like the Inheritor’s glow? Incredible work all around. I think Mohamay has a short sentence to add:
 
-> *Dat bih gas* — **@Big Value Mohamay**`,
+> *Dat bih gas* — **@mohamay**`,
   },
   {
     place: "🥈 Second place",
