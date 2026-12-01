@@ -24,6 +24,17 @@ function announcementSlide({ body, link_url, link_text }) {
     link.rel = "noopener noreferrer";
     slide.append(" ", link);
   }
+  for (const link of slide.querySelectorAll("a[href]")) {
+    const destination = new URL(link.href);
+    if (
+      /^\/events\/?$/.test(destination.pathname) &&
+      (destination.origin === location.origin ||
+        destination.origin === "https://archivesvalues.com" ||
+        destination.origin === "https://www.archivesvalues.com")
+    ) {
+      link.target = "_self";
+    }
+  }
   return slide;
 }
 
