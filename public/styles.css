@@ -4902,11 +4902,61 @@ footer a:hover {
   margin-bottom: 5px;
 }
 #site-message-text {
+  display: grid;
+  overflow: clip;
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 16px;
   line-height: 1.5;
+}
+.site-announcement-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.site-announcement-slide[aria-hidden="true"] {
+  visibility: hidden;
+}
+.site-announcement-controls,
+.site-announcement-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.site-announcement-controls {
+  gap: 8px;
+  margin-top: 8px;
+}
+.site-announcement-dots {
+  flex-wrap: wrap;
+}
+.site-announcement-arrow,
+.site-announcement-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+.site-announcement-dot {
+  border-color: transparent;
+  background: transparent;
+}
+.site-announcement-dot::before {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  content: "";
+}
+.site-announcement-dot[aria-current="true"]::before {
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 @keyframes view-arrive {

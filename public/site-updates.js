@@ -6,6 +6,7 @@ import {
 } from "./settings.js";
 import { formatDiscordEmojis, formatDiscordText } from "./discord-format.js";
 import { bindProfileGradient } from "./profile-gradient.js";
+import { createAnnouncementCarousel } from "./announcement-carousel.js";
 
 const defaultAnnouncement = {
   body: SITE_MESSAGE.trim(),
@@ -14,6 +15,8 @@ const defaultAnnouncement = {
 };
 const banner = document.getElementById("site-message");
 const bannerText = document.getElementById("site-message-text");
+const renderAnnouncements =
+  banner && bannerText ? createAnnouncementCarousel(banner, bannerText) : null;
 const changelog = document.getElementById("site-changelog");
 const entries = document.getElementById("site-changelog-entries");
 const floatingChangelog = document.getElementById("floating-changelog");
@@ -29,7 +32,6 @@ const calendarDateFormat = new Intl.DateTimeFormat(undefined, {
 });
 let request;
 let loaded = false;
-let renderedAnnouncement;
 let renderedChangelog;
 
 const navigation = document.querySelector(".site-navigation");
@@ -50,29 +52,6 @@ floatingSummary?.addEventListener("click", () => {
   floatingSummary.setAttribute("aria-expanded", String(expanded));
   floatingEntries.inert = !expanded;
 });
-
-function renderAnnouncement({ body, link_url, link_text }) {
-  const key = JSON.stringify([body, link_url, link_text]);
-  if (key === renderedAnnouncement) return;
-  bannerText.replaceChildren(formatDiscordText(body ?? ""));
-  if (body && link_text && link_url) {
-    try {
-      const url = new URL(link_url);
-      if (url.protocol === "https:") {
-        const link = document.createElement("a");
-        link.href = url.href;
-        link.append(formatDiscordEmojis(link_text));
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        bannerText.append(" ", link);
-      }
-    } catch {
-      // Keep the announcement text if its link is invalid.
-    }
-  }
-  banner.hidden = !body;
-  renderedAnnouncement = key;
-}
 
 export function changelogAvatar(
   avatarUrl,
@@ -607,10 +586,12 @@ export async function loadSiteUpdates() {
     if (!response.ok) throw new Error("Site updates unavailable");
     const data = await response.json();
     renderChangelog(data.changelog);
-    renderAnnouncement(data.announcement ?? defaultAnnouncement);
+    renderAnnouncements?.(
+      data.announcements ?? [data.announcement ?? defaultAnnouncement],
+    );
     loaded = true;
   } catch {
-    if (!loaded) renderAnnouncement(defaultAnnouncement);
+    if (!loaded) renderAnnouncements?.([defaultAnnouncement]);
   } finally {
     request = null;
   }

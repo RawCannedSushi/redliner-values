@@ -1,11 +1,15 @@
 const RECENT_CHANGELOG_COUNT = 20;
 
 export async function readSiteUpdates(db) {
-  const [announcements, changelog] = await db.batch([
+  const [announcements, configured, changelog] = await db.batch([
     db.prepare(`
-      SELECT body, link_url, link_text
-      FROM site_updates WHERE kind = 'announcement'
-      ORDER BY published_at DESC, interaction_id DESC LIMIT 1
+      SELECT interaction_id AS id, body, link_url, link_text
+      FROM site_updates
+      WHERE kind = 'announcement' AND body IS NOT NULL AND cleared_by IS NULL
+      ORDER BY published_at DESC, interaction_id DESC
+    `),
+    db.prepare(`
+      SELECT EXISTS(SELECT 1 FROM site_updates WHERE kind = 'announcement') AS has_announcement
     `),
     db
       .prepare(
@@ -18,10 +22,28 @@ export async function readSiteUpdates(db) {
       )
       .bind(RECENT_CHANGELOG_COUNT),
   ]);
+  const active = configured.results[0].has_announcement
+    ? announcements.results
+    : null;
   return {
-    announcement: announcements.results[0] ?? null,
+    announcement: active ? (active[0] ?? { body: null }) : null,
+    announcements: active,
     changelog: changelog.results,
   };
+}
+
+export async function clearAnnouncement(db, id, interactionId) {
+  return db
+    .prepare(
+      `
+    UPDATE site_updates SET cleared_by = ?
+    WHERE interaction_id = ? AND kind = 'announcement' AND body IS NOT NULL
+      AND (cleared_by IS NULL OR cleared_by = ?)
+    RETURNING body, link_url, link_text
+  `,
+    )
+    .bind(interactionId, id, interactionId)
+    .first();
 }
 
 export async function writeSiteUpdate(db, interactionId, update) {

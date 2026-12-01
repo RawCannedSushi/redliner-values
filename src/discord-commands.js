@@ -1,4 +1,4 @@
-import { writeSiteUpdate } from "./site-updates.js";
+import { clearAnnouncement, writeSiteUpdate } from "./site-updates.js";
 import {
   discordAvatarDetails,
   discordProfileDetails,
@@ -32,6 +32,12 @@ const announcementText = textOption(
 );
 const link = textOption("link", "Optional HTTPS link", 500);
 const linkLabel = textOption("link-label", "Label for the link", 60);
+const announcementId = textOption(
+  "id",
+  "Announcement ID from its Discord post",
+  20,
+  true,
+);
 const changelogTitle = textOption(
   "title",
   "Short title for the update",
@@ -78,13 +84,14 @@ export const discordCommands = [
       {
         type: 1,
         name: "set",
-        description: "Publish a website announcement",
+        description: "Add an announcement to the website carousel",
         options: [announcementText, link, linkLabel],
       },
       {
         type: 1,
         name: "clear",
-        description: "Remove the current website announcement",
+        description: "Remove one website announcement by ID",
+        options: [announcementId],
       },
     ],
   },
@@ -215,7 +222,11 @@ function getUpdate(data) {
   }
   if (data?.name !== "announce") return null;
   const action = data.options?.[0];
-  if (action?.name === "clear") return { kind: "announcement" };
+  if (action?.name === "clear")
+    return {
+      kind: "announcement",
+      clearId: optionValue(action.options, announcementId),
+    };
   if (action?.name !== "set") return null;
 
   const body = optionValue(action.options, announcementText);
@@ -233,6 +244,24 @@ function getUpdate(data) {
     linkUrl: url.href,
     linkText: linkText || "Learn more",
   };
+}
+
+function announcementReply(
+  id,
+  { body, link_url, link_text, linkUrl, linkText },
+  status,
+) {
+  const url = link_url ?? linkUrl;
+  const label = link_text ?? linkText;
+  const linkLine = url ? `\n${label || "Link"} · <${url}>` : "";
+  return Response.json({
+    type: 4,
+    data: {
+      content: `**Website announcement ${status}** · ID \`${id}\`\n\n${body}${linkLine}`,
+      allowed_mentions: { parse: [] },
+      flags: 4,
+    },
+  });
 }
 
 function validEntryDate(value) {
@@ -386,6 +415,22 @@ export async function handleDiscordInteraction(request, env, ctx) {
   }
 
   try {
+    if (update.clearId !== undefined) {
+      if (!snowflake.test(update.clearId))
+        return privateReply(
+          "Enter the announcement ID shown in its Discord post.",
+        );
+      const removed = await clearAnnouncement(
+        env.DB,
+        update.clearId,
+        interaction.id,
+      );
+      return removed
+        ? announcementReply(update.clearId, removed, "cleared")
+        : privateReply(
+            "That announcement ID is already cleared or could not be found.",
+          );
+    }
     await writeSiteUpdate(env.DB, interaction.id, update);
   } catch (error) {
     console.error("Could not save the site update", error.message);
@@ -393,9 +438,5 @@ export async function handleDiscordInteraction(request, env, ctx) {
   }
   if (update.kind === "changelog")
     return privateReply("Changelog entry published to the website.");
-  return privateReply(
-    update.body
-      ? "Website announcement published."
-      : "Website announcement cleared.",
-  );
+  return announcementReply(interaction.id, update, "published");
 }
